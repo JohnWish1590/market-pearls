@@ -66,10 +66,24 @@ kbd{border:1px solid var(--line);font:13px/18px var(--sans);width:18px;text-alig
 .sectionHead a.inline,.sectionHead button.inline{gap:8px}
 .sectionHead small{margin-left:14px;color:var(--muted);font:14px var(--sans);letter-spacing:0}
 .filter{position:relative;color:var(--sub)}
-.filter select{appearance:none;outline-offset:0;field-sizing:content;text-align:right;padding-right:26px;height:33px}
-option{background:var(--bg);color:var(--ink)}
-.filter span{position:absolute;pointer-events:none;right:0}
+.filter select{appearance:none;field-sizing:content;text-align:left;min-height:34px;max-width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:0 34px 0 12px;white-space:nowrap;text-overflow:ellipsis;transition:border-color .16s,background .16s}
+.filter select:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.filter select:focus-visible,.filter select:open{outline:none;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line));box-shadow:0 0 0 3px var(--tint)}
+.filter span{position:absolute;pointer-events:none;right:10px;transition:transform .18s}
 .filter svg{width:16px;height:16px}
+.filter select:open+span{transform:rotate(180deg);color:var(--accent)}
+.filter option{background:var(--bg);color:var(--ink);text-align:left}
+@supports (appearance:base-select){
+ .filter select,.filter select::picker(select){appearance:base-select}
+ .filter select{align-items:center}
+ .filter select::picker-icon{display:none}
+ .filter select::picker(select){position-area:bottom span-left;justify-self:end;position-try-order:normal;position-try-fallbacks:flip-block;max-block-size:none;min-block-size:fit-content;height:max-content;margin-block:7px;width:188px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 3px 8px #0b212510,0 14px 36px #0b212526}
+ .filter option{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;gap:8px;border-radius:7px;cursor:pointer;font:14px/1.5 var(--sans)}
+ .filter option:hover{background:color-mix(in srgb,var(--tint) 64%,var(--bg))}
+ .filter option:checked{background:var(--tint);color:var(--accent);font-weight:550}
+ .filter option::checkmark{order:1;content:"";width:10px;height:5px;border:solid currentColor;border-width:0 0 1.8px 1.8px;transform:translateY(-2px) rotate(-45deg)}
+ .filter option:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+}
 .view{gap:4px;border-left:1px solid var(--line);padding-left:20px;height:20px}
 .view button{width:33px;height:32px;color:var(--muted);border-radius:6px}
 .view .selected{background:var(--tint);color:var(--accent)}
@@ -180,7 +194,10 @@ aside .field{border-radius:7px}
 .ed-fig img{cursor:zoom-in;max-width:100%;height:auto;border-radius:4px}
 .ed-fig-miss{font:14px var(--sans);color:var(--muted)}
 .f-editorial-stats{gap:16px;margin:42px 0 25px}
-.f-editorial-stats b{margin-right:4px;color:var(--ink);font-weight:550}
+.f-editorial-stats b{color:var(--ink);font-weight:550}
+.f-editorial-stats>span,.f-editorial-when,.f-editorial-like,.position{white-space:nowrap}
+.comment-counts{flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.comment-counts i{font-style:normal;opacity:.65}
 .f-editorial-snap{margin-left:auto;font-size:12px}
 .ed-toggle{scroll-margin-top:84px;width:100%;justify-content:space-between;padding:19px 0;border-block:1px solid var(--line)}
 .ed-toggle-t{font-weight:650;font-size:17px}
@@ -204,6 +221,7 @@ aside .field{border-radius:7px}
 #lightbox button{position:fixed;right:14px;top:12px;width:42px;height:42px;color:#fff;background:#0009;border-radius:50%}
 .focusMode .layout{display:block}
 .focusMode aside,.focusMode .tocButton{display:none}
+.figures b,.row time,.row .inline,.sectionHead small,.caption span,.book small,.tocList span,#total,.talk,.position,.byline,.f-editorial-stats,.f-editorial-when,.f-editorial-like,.ed-toggle-t,.ed-colophon{font-variant-numeric:tabular-nums}
 @media(max-width:1200px){
  .frame{width:90%}.books{gap:22px}
  .hero img{object-fit:cover;object-position:60% center}
@@ -272,7 +290,8 @@ aside .field{border-radius:7px}
  .sectionHead h2{font-size:21px}
  .sectionHead .inline{gap:10px}
  .filter{font-size:12px}
- .filter select{padding-right:19px;max-width:115px}
+ .filter select{padding:0 26px 0 9px;max-width:135px}
+ .filter span{right:7px}
  .view{gap:0;padding-left:10px}
  .view button{width:29px;height:29px}
  .books:not(.listMode){grid-template-columns:repeat(3,minmax(0,1fr));gap:23px 5vw}
@@ -317,7 +336,7 @@ aside .field{border-radius:7px}
  .sectionHead .inline{gap:5px}
  .readerTop .tools{gap:2px}.readerTop .brand{margin-right:2px}
  .readerTop .tools button{min-width:33px}
- .filter select{max-width:91px}
+ .filter select{padding:0 24px 0 7px;max-width:130px}
 }
 @media(max-height:590px){
  aside{gap:8px;padding-top:9px}.volume{display:none}.tags{flex-wrap:nowrap;overflow:auto}
@@ -385,6 +404,8 @@ const symbols={
 };
 const ic=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+symbols[n]+'"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const number=n=>n.toLocaleString('en-US');
+const dateText=s=>s.replace(/(\d{4})-(\d\d)-(\d\d)/g,'$1.$2.$3');
 const key=r=>r.b+'-'+r.p;
 const hi=(t,q)=>q?esc(t).replace(new RegExp(esc(q).replace(/[.*+?^$(){}|[\]\\]/g,'\\$&'),'gi'),m=>'<mark>'+m+'</mark>'):esc(t);
 $('.brand').innerHTML='<svg viewBox="0 0 44 42"><circle fill="var(--red)" stroke="none" cx="22" cy="12" r="8"/><path d="M2 18C14 11 23 31 42 17 M2 23C14 16 23 36 42 22 M5 29C16 24 23 40 39 29 M12 35Q24 42 33 35" stroke-width="2.3"/></svg><span>MarketPearls</span>';
@@ -440,7 +461,8 @@ function cover(b){
 apply();
 
 const {book,rows}=DATA, lookup=$('#lookup'),host=$('#page'),box=$('#lightbox');
-let current,tag='',oldest=false,delay;
+let current,visible=rows,tag='',oldest=false,delay;
+$('.ed-colophon p').innerHTML=dateText($('.ed-colophon p').innerHTML);
 const rawTitle=document.title;
 
 $('.volume').innerHTML=cover(book)+'<div><h2>'+book.title+'</h2><span>'+book.author+' · '+book.source+'</span></div>';
@@ -452,16 +474,29 @@ if(tags.length){
 function toc(){
  const term=lookup.value.trim().toLowerCase();
  $$('.tags button').forEach(b=>b.classList.toggle('selected',b.dataset.tag===tag));
- let found=rows.filter(r=>{
+ visible=rows.filter(r=>{
   if(tag&&!r.tags.split('|').includes(tag))return false;
   if(!term)return true;
   if(r.search==null)r.search=r.html.replace(/<img[^>]*>/g,'').replace(/<[^>]*>/g,' ').toLowerCase();
   return r.search.includes(term)
  });
- if(oldest)found.reverse();
- $('#total').textContent=found.length+' 篇';
+ if(oldest)visible.reverse();
+ if(visible.length&&!visible.includes(current)){
+  current=visible[0];
+  history.replaceState(null,'','#'+current.p);
+  renderArticle()
+ }
+ $('#total').textContent=number(visible.length)+' 篇';
  $('#order').innerHTML=ic('sort')+(oldest?'最早在前':'最新在前');
- $('.tocList').innerHTML=found.map(r=>'<a href="#'+r.p+'" class="'+(r===current?'here':'')+'"><strong>'+hi(r.t,term)+'</strong><span>'+r.d.slice(0,10).replaceAll('-','.')+'<em>·</em>'+r.n+' 条评论</span></a>').join('')||'<div class="empty">没有匹配文章，请换个关键词或分类。</div>';
+ $('.tocList').innerHTML=visible.map(r=>'<a href="#'+r.p+'" class="'+(r===current?'here':'')+'"><strong>'+hi(r.t,term)+'</strong><span>'+dateText(r.d.slice(0,10))+'<em>·</em>'+number(r.n)+' 条评论</span></a>').join('')||'<div class="empty">没有匹配文章，请换个关键词或分类。</div>';
+ updateNavigation()
+}
+function updateNavigation(){
+ const idx=visible.indexOf(current);
+ $('.position').textContent=idx<0?'':number(idx+1)+' / '+number(visible.length);
+ $('.f-editorial-eyebrow i').hidden=idx<0;
+ $('.paging').innerHTML=idx<0?'':[idx-1,idx+1].map((i,j)=>visible[i]?'<a href="#'+visible[i].p+'"><span>'+(j?'下一篇 →':'← 上一篇')+'</span>'+esc(visible[i].t)+'</a>':'<span></span>').join('');
+ $('.paging').hidden=visible.length<2
 }
 function drawer(on){
  document.body.classList.toggle('drawer',on);
@@ -486,20 +521,45 @@ function comments(on){
  btn.setAttribute('aria-expanded',String(on));btn.querySelector('.ed-toggle-x').textContent=on?'收起评论 ↑':'展开评论 ↓'
 }
 function readArticle(){
- const r=rows.find(r=>'#'+r.p===location.hash)||rows[0];
- current=r;const idx=rows.indexOf(r);
- drawer(false);toc();
+ current=rows.find(r=>'#'+r.p===location.hash)||rows[0];
+ if(!visible.includes(current)){tag='';lookup.value=''}
+ drawer(false);
+ renderArticle();
+ toc();
  const item=$('.here');
  if(item){const list=$('.tocList');list.scrollTop+=item.getBoundingClientRect().top-list.getBoundingClientRect().top-16}
+}
+function renderArticle(){
+ const r=current;
  document.title=r.t+' · '+rawTitle;
  host.innerHTML=r.html;
  const eyebrow=$('.f-editorial-eyebrow'),mirror=$('.ed-mirror').textContent;
- const meta='<div class="byline"><b>'+book.author+'</b><em>·</em>'+r.d.slice(0,16)+'<em>·</em>'+book.source+'</div>';
- if(r.b===0)eyebrow.insertAdjacentHTML('afterend','<h2 class="f-editorial-title">'+r.d.slice(0,10).replace('-',' 年 ').replace('-',' 月 ')+' 日微博</h2>');
- eyebrow.innerHTML='<span>'+book.title+'</span><i></i>'+String(idx+1).padStart(2,'0')+' / '+rows.length;
+ const meta='<div class="byline"><b>'+book.author+'</b><em>·</em>'+dateText(r.d.slice(0,16))+'<em>·</em>'+book.source+'</div>';
+ if(r.b===0)eyebrow.insertAdjacentHTML('afterend','<h2 class="f-editorial-title">'+dateText(r.d.slice(0,10))+' 微博</h2>');
+ eyebrow.innerHTML='<span>'+book.title+'</span><i></i><span class="position"></span>';
  $('.f-editorial-title').insertAdjacentHTML('afterend',meta);
- $('.f-editorial-snap').textContent+=' · '+mirror;
- $('.talk').innerHTML=ic('talk')+'<span>'+r.n+'</span>';
+ $('.f-editorial-snap').textContent+=' · '+dateText(mirror);
+ $$('.f-editorial-when').forEach(el=>{
+  const stamp=el.closest('.f-editorial-item').dataset.ts;
+  el.textContent=dateText(stamp?stamp.slice(0,16):el.textContent)
+ });
+ const archived=number(r.n);
+ for(const value of $$('.f-editorial-stats b')){
+  const field=value.parentElement,label=value.nextSibling.textContent;
+  const count=Number(value.textContent.replaceAll(',',''));
+  if(label==='评论'&&count!==r.n){
+   field.className='comment-counts';
+   field.innerHTML='<span>原平台评论 <b>'+number(count)+'</b></span><i>·</i><span>已归档评论 <b>'+archived+'</b></span>';
+   $('.f-editorial-stats').append(field)
+  }else{
+   value.textContent=number(count);
+   value.nextSibling.textContent=' '+label
+  }
+ }
+ $('.ed-toggle-t').textContent=archived+' 条评论';
+ $('.talk').innerHTML=ic('talk')+'<span>'+archived+'</span>';
+ $('.talk').title='已归档评论 '+archived;
+ $('.talk').setAttribute('aria-label',$('.talk').title);
  setMark($('.save'),key(r));
  comments(false);
  $('.ed-toggle').onclick=()=>comments($('.ed-cmtbody').hidden);
@@ -509,7 +569,6 @@ function readArticle(){
   img.onclick=()=>{box.querySelector('img').src=img.src;box.showModal()};
   img.onkeydown=e=>{if(e.key==='Enter')img.click()}
  });
- $('.paging').innerHTML=[idx-1,idx+1].map((i,j)=>rows[i]?'<a href="#'+rows[i].p+'"><span>'+(j?'下一篇 →':'← 上一篇')+'</span>'+esc(rows[i].t)+'</a>':'<span></span>').join('');
  window.scrollTo(0,0);
  highlight();progress();
 }
@@ -523,8 +582,18 @@ function focus(){
  $('.focus').title=on?'退出专注':'专注阅读';
  $('.focus').setAttribute('aria-label',$('.focus').title)
 }
-lookup.oninput=()=>{clearTimeout(delay);delay=setTimeout(toc,150)};
-$('#order').onclick=()=>{oldest=!oldest;toc()};
+function search(){
+ const previous=current;
+ toc();
+ if(current!==previous)return;
+ for(const mark of $$('#page mark')){const p=mark.parentNode;mark.replaceWith(mark.textContent);p.normalize()}
+ if(visible.length)highlight()
+}
+lookup.oninput=()=>{clearTimeout(delay);delay=setTimeout(search,150)};
+$('#order').onclick=()=>{
+ oldest=!oldest;toc();
+ $('.here')?.scrollIntoView({block:'nearest'})
+};
 $('.save').onclick=()=>{saveMark(key(current));setMark($('.save'),key(current))};
 $('.focus').onclick=focus;
 $('.veil').onclick=()=>drawer(false);
@@ -540,7 +609,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
   if(document.body.classList.contains('drawer'))drawer(false);
   else if(document.body.classList.contains('focusMode'))focus();
-  else {lookup.value='';lookup.blur();toc()}
+  else {lookup.value='';lookup.blur();search()}
  }
  if(e.key==='/'&&e.target!==lookup){
   e.preventDefault();

@@ -66,10 +66,24 @@ kbd{border:1px solid var(--line);font:13px/18px var(--sans);width:18px;text-alig
 .sectionHead a.inline,.sectionHead button.inline{gap:8px}
 .sectionHead small{margin-left:14px;color:var(--muted);font:14px var(--sans);letter-spacing:0}
 .filter{position:relative;color:var(--sub)}
-.filter select{appearance:none;outline-offset:0;field-sizing:content;text-align:right;padding-right:26px;height:33px}
-option{background:var(--bg);color:var(--ink)}
-.filter span{position:absolute;pointer-events:none;right:0}
+.filter select{appearance:none;field-sizing:content;text-align:left;min-height:34px;max-width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:0 34px 0 12px;white-space:nowrap;text-overflow:ellipsis;transition:border-color .16s,background .16s}
+.filter select:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.filter select:focus-visible,.filter select:open{outline:none;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line));box-shadow:0 0 0 3px var(--tint)}
+.filter span{position:absolute;pointer-events:none;right:10px;transition:transform .18s}
 .filter svg{width:16px;height:16px}
+.filter select:open+span{transform:rotate(180deg);color:var(--accent)}
+.filter option{background:var(--bg);color:var(--ink);text-align:left}
+@supports (appearance:base-select){
+ .filter select,.filter select::picker(select){appearance:base-select}
+ .filter select{align-items:center}
+ .filter select::picker-icon{display:none}
+ .filter select::picker(select){position-area:bottom span-left;justify-self:end;position-try-order:normal;position-try-fallbacks:flip-block;max-block-size:none;min-block-size:fit-content;height:max-content;margin-block:7px;width:188px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 3px 8px #0b212510,0 14px 36px #0b212526}
+ .filter option{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;gap:8px;border-radius:7px;cursor:pointer;font:14px/1.5 var(--sans)}
+ .filter option:hover{background:color-mix(in srgb,var(--tint) 64%,var(--bg))}
+ .filter option:checked{background:var(--tint);color:var(--accent);font-weight:550}
+ .filter option::checkmark{order:1;content:"";width:10px;height:5px;border:solid currentColor;border-width:0 0 1.8px 1.8px;transform:translateY(-2px) rotate(-45deg)}
+ .filter option:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+}
 .view{gap:4px;border-left:1px solid var(--line);padding-left:20px;height:20px}
 .view button{width:33px;height:32px;color:var(--muted);border-radius:6px}
 .view .selected{background:var(--tint);color:var(--accent)}
@@ -180,7 +194,10 @@ aside .field{border-radius:7px}
 .ed-fig img{cursor:zoom-in;max-width:100%;height:auto;border-radius:4px}
 .ed-fig-miss{font:14px var(--sans);color:var(--muted)}
 .f-editorial-stats{gap:16px;margin:42px 0 25px}
-.f-editorial-stats b{margin-right:4px;color:var(--ink);font-weight:550}
+.f-editorial-stats b{color:var(--ink);font-weight:550}
+.f-editorial-stats>span,.f-editorial-when,.f-editorial-like,.position{white-space:nowrap}
+.comment-counts{flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.comment-counts i{font-style:normal;opacity:.65}
 .f-editorial-snap{margin-left:auto;font-size:12px}
 .ed-toggle{scroll-margin-top:84px;width:100%;justify-content:space-between;padding:19px 0;border-block:1px solid var(--line)}
 .ed-toggle-t{font-weight:650;font-size:17px}
@@ -204,6 +221,7 @@ aside .field{border-radius:7px}
 #lightbox button{position:fixed;right:14px;top:12px;width:42px;height:42px;color:#fff;background:#0009;border-radius:50%}
 .focusMode .layout{display:block}
 .focusMode aside,.focusMode .tocButton{display:none}
+.figures b,.row time,.row .inline,.sectionHead small,.caption span,.book small,.tocList span,#total,.talk,.position,.byline,.f-editorial-stats,.f-editorial-when,.f-editorial-like,.ed-toggle-t,.ed-colophon{font-variant-numeric:tabular-nums}
 @media(max-width:1200px){
  .frame{width:90%}.books{gap:22px}
  .hero img{object-fit:cover;object-position:60% center}
@@ -272,7 +290,8 @@ aside .field{border-radius:7px}
  .sectionHead h2{font-size:21px}
  .sectionHead .inline{gap:10px}
  .filter{font-size:12px}
- .filter select{padding-right:19px;max-width:115px}
+ .filter select{padding:0 26px 0 9px;max-width:135px}
+ .filter span{right:7px}
  .view{gap:0;padding-left:10px}
  .view button{width:29px;height:29px}
  .books:not(.listMode){grid-template-columns:repeat(3,minmax(0,1fr));gap:23px 5vw}
@@ -317,7 +336,7 @@ aside .field{border-radius:7px}
  .sectionHead .inline{gap:5px}
  .readerTop .tools{gap:2px}.readerTop .brand{margin-right:2px}
  .readerTop .tools button{min-width:33px}
- .filter select{max-width:91px}
+ .filter select{padding:0 24px 0 7px;max-width:130px}
 }
 @media(max-height:590px){
  aside{gap:8px;padding-top:9px}.volume{display:none}.tags{flex-wrap:nowrap;overflow:auto}
@@ -392,6 +411,8 @@ const symbols={
 };
 const ic=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+symbols[n]+'"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const number=n=>n.toLocaleString('en-US');
+const dateText=s=>s.replace(/(\d{4})-(\d\d)-(\d\d)/g,'$1.$2.$3');
 const key=r=>r.b+'-'+r.p;
 const hi=(t,q)=>q?esc(t).replace(new RegExp(esc(q).replace(/[.*+?^$(){}|[\]\\]/g,'\\$&'),'gi'),m=>'<mark>'+m+'</mark>'):esc(t);
 $('.brand').innerHTML='<svg viewBox="0 0 44 42"><circle fill="var(--red)" stroke="none" cx="22" cy="12" r="8"/><path d="M2 18C14 11 23 31 42 17 M2 23C14 16 23 36 42 22 M5 29C16 24 23 40 39 29 M12 35Q24 42 33 35" stroke-width="2.3"/></svg><span>MarketPearls</span>';
@@ -451,9 +472,9 @@ const field=$('#find'),shelf=$('.books'),filter=$('#author');
 let oldest=false,delay;
 function showBooks(){
  shelf.innerHTML=books.filter(b=>!filter.value||b.author===filter.value).map(b=>
- '<a class="book" href="'+b.name+'" aria-label="'+b.title+'，'+b.count+'篇">'+cover(b)+
- '<div class="caption"><strong>'+b.title+'</strong><span>'+(b.id?b.author:'微博')+'<em>·</em>'+b.count+' 篇</span></div>'+
- '<small>'+b.start+' — '+b.end+'</small>'+ic('right')+'</a>').join('');
+ '<a class="book" href="'+b.name+'" aria-label="'+b.title+'，'+number(b.count)+' 篇">'+cover(b)+
+ '<div class="caption"><strong>'+b.title+'</strong><span>'+(b.id?b.author:'微博')+'<em>·</em>'+number(b.count)+' 篇</span></div>'+
+ '<small>'+dateText(b.start)+' — '+dateText(b.end)+'</small>'+ic('right')+'</a>').join('');
 
 }
 function showRows(){
@@ -469,13 +490,13 @@ function showRows(){
   return !term||[r.t,b.title,b.author,b.source,r.text].some(v=>v.toLowerCase().includes(term));
  });
  if(!home&&oldest)found.reverse();
- $('#results').innerHTML=home?'近期文章':(marks?'我的书签':q?'搜索结果':'全部文章')+'<small>'+found.length+' 篇</small>';
+ $('#results').innerHTML=home?'近期文章':(marks?'我的书签':q?'搜索结果':'全部文章')+'<small>'+number(found.length)+' 篇</small>';
  $('.rows').innerHTML=found.map(r=>{
   const b=books[r.b],u=b.name+'#'+r.p;
   const at=term?r.text.toLowerCase().indexOf(term):-1;
   let snippet='';
   if(at>=0)snippet='<div class="excerpt">'+(at>24?'…':'')+hi(r.text.slice(Math.max(0,at-24),at+term.length+54),q)+'…</div>';
-  return '<div class="row"><a href="'+u+'"><time>'+r.d.slice(0,10).replaceAll('-','.')+'</time><div class="entry"><strong>'+hi(r.t,q)+'</strong>'+snippet+'</div><span>'+hi(b.author,q)+'</span><span class="inline">'+ic('talk')+r.n+'</span></a><button class="save" data-key="'+key(r)+'">'+ic('bookmark')+'</button></div>'
+  return '<div class="row"><a href="'+u+'"><time>'+dateText(r.d.slice(0,10))+'</time><div class="entry"><strong>'+hi(r.t,q)+'</strong>'+snippet+'</div><span>'+hi(b.author,q)+'</span><span class="inline">'+ic('talk')+number(r.n)+'</span></a><button class="save" data-key="'+key(r)+'">'+ic('bookmark')+'</button></div>'
  }).join('')||'<div class="blank">'+ic(marks?'bookmark':'search')+(term?'没有找到相关文章，试试其他关键词。':'还没有书签。点击文章旁的书签图标，就能在这里找到它。')+'</div>';
  $$('.save').forEach(b=>{setMark(b,b.dataset.key);b.onclick=()=>{saveMark(b.dataset.key);if(marks)showRows();else setMark(b,b.dataset.key)}});
 
